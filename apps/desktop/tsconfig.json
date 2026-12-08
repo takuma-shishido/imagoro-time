@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "../../.build/tsc/desktop"
+  },
+  "include": ["src", "index.js"],
+  "references": [{ "path": "../../Packages/core" }]
+}

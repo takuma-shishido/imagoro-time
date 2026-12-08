@@ -1,0 +1,3 @@
+[install]
+# React Native の CLI・Metro・CocoaPods は node_modules を平らに置く前提で探す。
+linker = "hoisted"

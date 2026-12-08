@@ -1,0 +1,41 @@
+# Mac のアプリの Xcode プロジェクト。`xcodegen generate` で ImagoroTime.xcodeproj を作り（commit しない）、
+# そのあと `pod install` が React Native の Pod をつなぐ。scripts/gate.sh が両方を順に動かす。
+name: ImagoroTime
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    CLANG_CXX_LANGUAGE_STANDARD: c++20
+    REACT_NATIVE_PATH: ${PODS_ROOT}/../../../../node_modules/react-native-macos
+    USE_HERMES: true
+    MARKETING_VERSION: 0.2.0
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  ImagoroTime:
+    type: application
+    platform: macOS
+    sources:
+      - path: ImagoroTime
+    settings:
+      base:
+        # Swift 版と同じ Bundle ID とアプリの名前（ログイン時に起動の登録と設定を引き継ぐ）。
+        PRODUCT_BUNDLE_IDENTIFIER: dev.shishido.imagoro-time
+        PRODUCT_NAME: imagoro-time
+        PRODUCT_MODULE_NAME: ImagoroTime
+        INFOPLIST_FILE: ImagoroTime/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: "5.0"
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC", "-lc++"]
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        # React Native の束を作るスクリプトは node_modules を読む。
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+      configs:
+        Debug:
+          DEAD_CODE_STRIPPING: NO
+    postCompileScripts:
+      - name: Bundle React Native code and images
+        basedOnDependencyAnalysis: false
+        script: |
+          export NODE_BINARY=node
+          ../../../node_modules/react-native-macos/scripts/react-native-xcode.sh

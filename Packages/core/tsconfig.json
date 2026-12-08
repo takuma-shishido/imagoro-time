@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "../../.build/tsc/core",
+    "types": ["bun"]
+  },
+  "include": ["src", "test"]
+}

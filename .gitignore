@@ -1,4 +1,16 @@
 .build/
 dist/
 .DS_Store
+
+# Xcode（apps/desktop/macos/project.yml から XcodeGen が作る）
 *.xcodeproj
+*.xcworkspace
+xcuserdata/
+
+# TypeScript 版（bun の workspace）
+node_modules/
+apps/desktop/macos/Pods/
+# pod install の React Native のコード生成
+apps/desktop/macos/build/
+# 手元の node の場所（pod install が書く）
+apps/desktop/macos/.xcode.env.local
