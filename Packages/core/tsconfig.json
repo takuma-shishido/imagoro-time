@@ -7,5 +7,5 @@
     "outDir": "../../.build/tsc/core",
     "types": ["bun"]
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "test/fixtures/*.json"]
 }
