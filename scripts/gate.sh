@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 品質ゲート（commit / push 前に必ず成功させる）。docs/TS_REWRITE_PLAN.md。
+# 品質ゲート（commit / push 前に必ず成功させる）。docs/ARCHITECTURE.md。
 #
 #   scripts/gate.sh
 #
