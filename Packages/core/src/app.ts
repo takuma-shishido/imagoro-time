@@ -1,15 +1,15 @@
 // アプリの状態・イベント・update・効果（docs/DETERMINISM.md）。画面とメニューバーは状態から描き、操作と OS からの入力は
 // イベントで受け取る。保存・アイコンの書き出し・ログイン時に起動などの副作用は効果で返し、実行器（apps/desktop/src/runtime）が動かす。
-import type { Instant } from "./foundation/clock";
-import type { UUID } from "./foundation/id";
+import type { Clock, Instant } from "./foundation/clock";
+import type { IdSource, UUID } from "./foundation/id";
 import { step, type Step } from "./foundation/step";
 import { chooseLocale, text, type Language, type TextKey } from "./l10n";
 import { isTimeZone, parsePeople, PeopleFileError, serializePeople, type DisplayOptions, type Person } from "./people";
 import { nextDisplayChange } from "./time";
 import { exactZone, filterZones, type ZoneInfo } from "./zones";
 
-/** ログイン時に起動の状態（SMAppService.mainApp.status）。 */
-export type LoginItemStatus = "enabled" | "disabled" | "requiresApproval" | "unavailable";
+/** ログイン時に起動の状態（SMAppService.mainApp.status。未登録の `.notFound` は `disabled`）。 */
+export type LoginItemStatus = "enabled" | "disabled" | "requiresApproval";
 
 /** 起動時に OS から読むもの（組み立ての根が読んで渡す）。 */
 export type LaunchInfo = {
@@ -120,6 +120,28 @@ export type AppEvent =
   | { readonly type: "noticeDismissed" }
   /** 効果が失敗した。 */
   | { readonly type: "effectFailed"; readonly effect: AppEffect; readonly message: string };
+
+/** 画面から送るもの（OS・効果の結果から来るイベントは除く）。新しい ID と時刻が要るものは、実行器が `stampIntent` で付ける。 */
+export type AppIntent =
+  | Exclude<
+      AppEvent,
+      {
+        readonly type: "draftSubmitted" | "zoneEntered" | "deadlineReached" | "systemTimeChanged" | "localeChanged" | "loginItemChanged" | "effectFailed";
+      }
+    >
+  | { readonly type: "draftSubmitted" }
+  | { readonly type: "zoneEntered" };
+
+/** 画面からの操作をイベントにする。1 つの操作で時計を読むのは 1 回。 */
+export function stampIntent(intent: AppIntent, clock: Clock, ids: IdSource): AppEvent {
+  switch (intent.type) {
+    case "draftSubmitted":
+    case "zoneEntered":
+      return { type: intent.type, id: ids.next(), at: clock.now() };
+    default:
+      return intent;
+  }
+}
 
 export function initialAppState(info: LaunchInfo): AppState {
   const { language, locale } = chooseLocale(info.preferredLanguages, info.deviceLocale, info.languageOverride);

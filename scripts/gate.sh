@@ -9,8 +9,8 @@
 #   3. cd Packages/core && bun test      （ロジック）
 #   4. Mac のビルド                      （xcodegen generate → pod install → xcodebuild、Debug、署名なし）
 #
-# 4 の xcodegen と pod install は、ネイティブの入力（package.json・bun.lock・project.yml・Podfile・Podfile.lock）が
-# 前回成功時から変わったときだけ動かし、変わっていなければ xcodebuild の差分ビルドだけにする。
+# 4 の xcodegen と pod install は、ネイティブの入力（package.json・bun.lock・project.yml・Podfile・Podfile.lock の中身と、
+# apps/desktop/macos/ImagoroTime のファイルの名前の一覧）が前回成功時から変わったときだけ動かし、変わっていなければ xcodebuild の差分ビルドだけにする。
 # ビルド成果物（DerivedData・CocoaPods のキャッシュ）は .build/ に置く。
 set -uo pipefail
 
@@ -53,10 +53,14 @@ stamp_of() {
   done | shasum -a 256 | cut -d' ' -f1)
 }
 NATIVE_INPUTS=(package.json bun.lock apps/desktop/package.json Packages/core/package.json apps/desktop/macos/project.yml apps/desktop/macos/Podfile apps/desktop/macos/Podfile.lock)
+# xcodegen は ImagoroTime のファイルを並べて project を作るので、ファイルを足す・消すと作り直す（中身の変更は xcodebuild が拾う）。
+native_stamp() {
+  { stamp_of "${NATIVE_INPUTS[@]}"; (cd "$ROOT" && git ls-files -co --exclude-standard -- apps/desktop/macos/ImagoroTime | LC_ALL=C sort); } | shasum -a 256 | cut -d' ' -f1
+}
 
 mac_build() {
   local macos="$ROOT/apps/desktop/macos" stamp_file="$LOG_DIR/mac-native.stamp"
-  if [[ -f "$stamp_file" && "$(cat "$stamp_file")" == "$(stamp_of "${NATIVE_INPUTS[@]}")" && -d "$macos/ImagoroTime.xcworkspace" ]] \
+  if [[ -f "$stamp_file" && "$(cat "$stamp_file")" == "$(native_stamp)" && -d "$macos/ImagoroTime.xcworkspace" ]] \
     && cmp -s "$macos/Podfile.lock" "$macos/Pods/Manifest.lock"; then
     echo "ネイティブの入力に変更なし（前回成功時と同じ）: xcodegen と pod install を飛ばす"
   else
@@ -66,7 +70,7 @@ mac_build() {
   (cd "$macos" && xcodebuild -workspace ImagoroTime.xcworkspace -scheme ImagoroTime -configuration Debug \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath "$BUILD_ROOT/desktop" CODE_SIGNING_ALLOWED=NO build) || return 1
   # pod install が Podfile.lock を書き換えることがあるので、ビルドのあとの中身で控える。
-  stamp_of "${NATIVE_INPUTS[@]}" > "$stamp_file"
+  native_stamp > "$stamp_file"
 }
 
 cd "$ROOT"

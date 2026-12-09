@@ -1,8 +1,9 @@
 // アプリの update をイベントの列で確かめる（docs/DETERMINISM.md「テストの書き方」）。
 import { describe, expect, test } from "bun:test";
-import { appDeadline, initialAppState, updateApp, type AppEffect, type AppEvent, type AppState, type LaunchInfo } from "../src/app";
+import { appDeadline, initialAppState, stampIntent, updateApp, type AppEffect, type AppEvent, type AppState, type LaunchInfo } from "../src/app";
 import { foldEvents } from "../src/foundation/step";
 import { sequentialIds } from "../src/foundation/id";
+import { fixedClock } from "../src/foundation/clock";
 import { draftView, personRows, selfRow, statusItemContent, zoneLabel } from "../src/view";
 import type { ZoneInfo } from "../src/zones";
 
@@ -242,5 +243,15 @@ describe("表示", () => {
     expect(zoneLabel(s, "America/New_York")).toBe("America/New York   (GMT−05:00)");
     expect(v.status).toBe("Europe/London  ·  GMT+00:00  ·  00:30  ·  イギリス時間");
     expect(v.avatar).toEqual({ kind: "initial", text: "?", color: expect.any(String) });
+  });
+});
+
+describe("画面の操作をイベントにする", () => {
+  test("保存と Enter にだけ、新しい ID と今の時刻を付ける", () => {
+    const ids = sequentialIds();
+    const clock = fixedClock(now);
+    expect(stampIntent({ type: "draftSubmitted" }, clock, ids)).toEqual({ type: "draftSubmitted", id: "00000000-0000-4000-8000-000000000001", at: now });
+    expect(stampIntent({ type: "zoneEntered" }, clock, ids)).toEqual({ type: "zoneEntered", id: "00000000-0000-4000-8000-000000000002", at: now });
+    expect(stampIntent({ type: "addRequested" }, clock, ids)).toEqual({ type: "addRequested" });
   });
 });

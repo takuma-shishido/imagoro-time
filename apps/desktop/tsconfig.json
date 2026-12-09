@@ -4,7 +4,9 @@
     "composite": true,
     "emitDeclarationOnly": true,
     "noEmit": false,
-    "outDir": "../../.build/tsc/desktop"
+    "outDir": "../../.build/tsc/desktop",
+    // Metro は Mac では react-native を react-native-macos に置き換える。型も同じものを見る（onKeyDown・draggedTypes など）。
+    "paths": { "react-native": ["../../node_modules/react-native-macos"] }
   },
   "include": ["src", "index.js"],
   "references": [{ "path": "../../Packages/core" }]

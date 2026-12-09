@@ -1,0 +1,30 @@
+diff --git a/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm b/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
+index 18bbe64f657a36596563b3eb6d135284e28c674a..41ba690489b07ecbbee7a0e2999a94bde68dc1a6 100644
+--- a/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
++++ b/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
+@@ -239,7 +239,10 @@ static void *TextFieldSelectionObservingContext = &TextFieldSelectionObservingCo
+   // enter/return
+   if (commandSelector == @selector(insertNewline:) || commandSelector == @selector(insertNewlineIgnoringFieldEditor:)) {
+     [self textFieldDidEndEditingOnExit];
+-    if ([textInputDelegate textInputShouldSubmitOnReturn]) {
++    // imagoro-time: iOS の textFieldShouldReturn: と同じく、送信（onSubmitEditing）とフォーカスを外すことを分ける。
++    // 外すのは submitBehavior が blurAndSubmit のときだけ（submit なら欄に残す）。
++    [textInputDelegate textInputShouldSubmitOnReturn];
++    if ([textInputDelegate textInputShouldReturn]) {
+       [[_backedTextInputView window] makeFirstResponder:nil];
+     }
+     commandHandled = YES;
+diff --git a/ReactCommon/react/renderer/graphics/platform/ios/react/renderer/graphics/RCTPlatformColorUtils.mm b/ReactCommon/react/renderer/graphics/platform/ios/react/renderer/graphics/RCTPlatformColorUtils.mm
+index f8ceb1eb26ea470fe46a142602f26b9ee0fd243b..ad66feb35d55f44866607a7915cb108ba822ab85 100644
+--- a/ReactCommon/react/renderer/graphics/platform/ios/react/renderer/graphics/RCTPlatformColorUtils.mm
++++ b/ReactCommon/react/renderer/graphics/platform/ios/react/renderer/graphics/RCTPlatformColorUtils.mm
+@@ -217,6 +217,9 @@ static NSDictionary<NSString *, NSDictionary *> *_PlatformColorSelectorsDict()
+       @"systemPurpleColor": @{},
+       @"systemRedColor": @{},
+       @"systemYellowColor": @{},
++      // imagoro-time: NSColor にあるのに表に無かったもの（macOS 10.12・10.15）。
++      @"systemTealColor": @{},
++      @"systemIndigoColor": @{},
+       // Transparent Color
+       @"clearColor" : @{},
+     } mutableCopy];

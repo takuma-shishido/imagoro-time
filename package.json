@@ -17,5 +17,8 @@
     "globals": "^16.0.0",
     "typescript": "~5.9.2",
     "typescript-eslint": "^8.46.0"
+  },
+  "patchedDependencies": {
+    "react-native-macos@0.83.0": "patches/react-native-macos@0.83.0.patch"
   }
 }
